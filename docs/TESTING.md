@@ -1,6 +1,21 @@
 # Testing
 
-`npm test` runs 317 tests in 25 files (Vitest 5). `npm run lint` type-checks. Both run in CI on every push.
+`npm test` runs 411 tests in 34 files (Vitest 5), measures coverage and fails below the thresholds below. `npm run lint` type-checks. Both run in CI on every push.
+
+## Coverage
+
+Measured by `npm test` (V8) over **every** application file in `src/`, including files no test imports. Only the tests
+and test helpers are left out.
+
+| | Measured | Build fails below |
+| --- | --- | ---: |
+| Lines | 98.42% ( 1874/1904 ) | 97% |
+| Statements | 97.76% ( 2145/2194 ) | 96% |
+| Functions | 97.36% ( 629/646 ) | 96% |
+| Branches | 91.8% ( 1019/1110 ) | 90% |
+
+Coverage shows which code ran, not that every result was checked; the table below says what each file actually proves.
+The gap that remains is mostly defensive branches (blocked storage, missing browser features).
 
 ## What each file proves
 
@@ -28,6 +43,15 @@
 | `src/lib/horizonGeometry.test.ts` | 7 | The chart's coordinates: the curve starts and ends on the data, hours map onto the plot edges, higher pollution sits higher, the low-smog band is sized from the window |
 | `src/lib/cities.test.ts` | 6 | The city list: unique, inside India, accepted by the API's coordinate check, named in English and Hindi; the Delhi-NCR box used to caveat GRAP elsewhere |
 | `src/components/personalisation.test.tsx` | 8 | Picking Mumbai fetches Mumbai's coordinates and never shows "New Delhi"; the source name and an IST "updated" time appear for live data; the GRAP note appears outside the NCR; guidance appears per household group, in Hindi too, and who lives at home is remembered |
+| `src/server/http/security.test.ts` | 17 | Foreign requests are refused by Fetch Metadata and by `Origin` (opaque, look-alike and forged-header cases); the per-client daily limit; the limiter's memory cap; and every API route file declares its protections |
+| `src/components/receiptFlows.test.tsx` | 8 | The receipt: Gemini text swapped in and labelled, template kept on failure, Hindi never calls Gemini, only inputs are sent, copy and share-link success and failure |
+| `src/components/roomScan.test.tsx` | 12 | Photo scan: type and size refused before any upload, the result fills the room in, each refusal reason is explained, resize failure allows a retry; sample rooms, sliders and filter choice |
+| `src/components/interactions.test.tsx` | 19 | Pause-motion control, translated footer, 24-hour scrub and playback, arrow-key tabs and the Back button, household limits, corrupt stored data, community tools, location success, failure and refusal |
+| `src/lib/browser.test.ts` | 10 | Analytics send nothing when opted out and never break the page; error envelopes; share links; photos are shrunk, never enlarged |
+| `src/server/adapters/gemini/gemini.test.ts` | 7 | What is sent to Gemini, that its reply is re-validated or discarded, and the timeout |
+| `src/server/runtime.test.ts` | 10 | Firestore readiness (success, refusal, timeout), the composition root, and start-up checks that stop a bad production server without printing keys |
+| `src/app/pages.test.tsx` | 5 | The page shell (language, zoom allowed, one main landmark), the shared receipt page, its no-index metadata and its not-found cases |
+| `src/hooks/effects.test.ts` | 6 | The sky animation, reduced motion and cleanup; the pointer highlight, off on touch screens |
 | `src/app/api/openapi.test.ts` | 3 | `docs/openapi.yaml` and the real routes cannot drift apart |
 
 ## Three levels of confidence

@@ -3,6 +3,7 @@ import { getServices, type Services } from "../container";
 import { AppError, badRequest, forbidden, payloadTooLarge, tooManyRequests, unsupportedMediaType } from "../errors";
 import type { Logger } from "../logger";
 import { clientIp } from "./clientIp";
+import { isForeignRequest } from "./origin";
 import type { RateLimitOptions } from "./rateLimit";
 
 export interface RouteContext {
@@ -20,8 +21,13 @@ export interface RouteOptions {
   name: string;
   rateLimit?: RateLimitOptions;
   /**
-   * Refuse requests a browser marks as cross-site (Sec-Fetch-Site). Prevents other websites from making a
-   * visitor's browser spend this app's paid quota. Non-browser clients send no such header and are unaffected.
+   * The most calls one client address may make in a day, on top of `rateLimit`. For routes that cost money or write
+   * data, so a single visitor cannot use up the shared daily budget that protects everyone else.
+   */
+  dailyLimit?: number;
+  /**
+   * Refuse requests a browser says came from another origin (see origin.ts). Prevents other websites from making a
+   * visitor's browser spend this app's paid quota or write data.
    */
   sameOriginOnly?: boolean;
 }
@@ -40,6 +46,7 @@ export interface RouteFunction {
 }
 
 const REQUEST_ID = /^[\w.-]{8,64}$/;
+const DAY_MS = 86_400_000;
 
 /** `Response.json` with sensible defaults. */
 export const json = (body: unknown, init: ResponseInit = {}) => Response.json(body, init);
@@ -82,11 +89,15 @@ export function defineRoute(opts: RouteOptions, handler: Handler): RouteFunction
 
 /** The checks every request passes before its handler runs: the cross-site check, then the rate limit. */
 function admit(opts: RouteOptions, req: Request, services: Services, ip: string): void {
-  if (opts.sameOriginOnly && req.headers.get("sec-fetch-site") === "cross-site") {
+  if (opts.sameOriginOnly && isForeignRequest(req, services.config.publicOrigin)) {
     throw forbidden("Cross-site requests are not allowed.", "cross_site");
   }
-  if (!opts.rateLimit) return;
-  const decision = services.limiters.for(opts.name, opts.rateLimit).check(ip);
+  if (opts.rateLimit) enforce(services, opts.name, opts.rateLimit, ip);
+  if (opts.dailyLimit) enforce(services, `${opts.name}:day`, { limit: opts.dailyLimit, windowMs: DAY_MS }, ip);
+}
+
+function enforce(services: Services, bucket: string, limit: RateLimitOptions, ip: string): void {
+  const decision = services.limiters.for(bucket, limit).check(ip);
   if (!decision.allowed) throw tooManyRequests(decision.retryAfterSec);
 }
 

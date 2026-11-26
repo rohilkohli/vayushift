@@ -24,6 +24,7 @@ ENV NODE_ENV=production \
 RUN addgroup -S app && adduser -S app -G app
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
+COPY --from=build --chown=app:app /app/public ./public
 USER app
 EXPOSE 8080
 # Cloud Run supplies PORT and runs its own startup/liveness probes (see docs/ARCHITECTURE.md).

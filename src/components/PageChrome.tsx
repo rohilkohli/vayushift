@@ -24,12 +24,10 @@ export function Backdrop() {
 
 /** The standing disclaimer: general guidance, modelled indoor figures, illustrative demo scenarios. */
 export function DisclaimerFooter() {
+  const t = useT();
   return (
     <footer className="relative z-10 mx-auto max-w-[1440px] px-5 pb-28 lg:px-8 lg:pb-8">
-      <p className="glass m-0 max-w-3xl rounded-[2rem] px-5 py-3 text-xs">
-        VayuShift gives general guidance, not medical advice. Indoor figures are modelled estimates, not sensor readings. Demo scenarios are
-        illustrative, not recorded station data.
-      </p>
+      <p className="glass m-0 max-w-3xl rounded-[2rem] px-5 py-3 text-xs">{t.disclaimer}</p>
     </footer>
   );
 }

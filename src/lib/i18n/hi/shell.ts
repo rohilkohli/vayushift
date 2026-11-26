@@ -29,6 +29,9 @@ export const shell: typeof enShell = {
   myLocation: "मेरी लोकेशन",
   sections: "अनुभाग",
   highContrast: "उच्च कंट्रास्ट",
+  pauseMotion: "पृष्ठभूमि की हलचल रोकें",
+  disclaimer:
+    "VayuShift सामान्य मार्गदर्शन देता है, चिकित्सा सलाह नहीं। घर के भीतर के आँकड़े अनुमान हैं, सेंसर की रीडिंग नहीं। डेमो स्थितियाँ केवल उदाहरण हैं, किसी स्टेशन का दर्ज डेटा नहीं।",
   switchLanguage: "भाषा अंग्रेज़ी में बदलें",
   languageButton: "English",
   tabSky: "जीवंत आसमान",

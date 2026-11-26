@@ -9,7 +9,7 @@ export const runtime = "nodejs";
  * is computed here. Nothing personal is stored (see ReceiptService).
  */
 export const POST = defineRoute(
-  { name: "receipts-create", rateLimit: { limit: 20, windowMs: 60_000 }, sameOriginOnly: true },
+  { name: "receipts-create", rateLimit: { limit: 20, windowMs: 60_000 }, dailyLimit: 100, sameOriginOnly: true },
   async ({ req, services }) => {
     const body = (await readJson(req, 32 * 1024)) as Record<string, unknown> | null;
     const hourly = parseHourly(body?.hourly);

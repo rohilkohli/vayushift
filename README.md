@@ -17,7 +17,7 @@ Mumbai and Kolkata) or share your location, and every figure comes from that pla
 | [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | Problem statement to code to tests, and where it is only partly met |
 | [`docs/GOOGLE_SERVICES.md`](docs/GOOGLE_SERVICES.md) | Every Google service used, and how each was confirmed |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Threat model: each threat, its control, and the test that proves it |
-| [`docs/TESTING.md`](docs/TESTING.md) | What the 317 tests prove, live verification, and bugs only the real systems exposed |
+| [`docs/TESTING.md`](docs/TESTING.md) | What the 411 tests prove, live verification, and bugs only the real systems exposed |
 | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | What is built, how it was checked, what is not covered |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/openapi.yaml`](docs/openapi.yaml) | Design, data model, failure modes, API |
 
@@ -133,8 +133,8 @@ eslint.config.mjs           the size, complexity and accessibility limits
 
 - **Secrets** stay server-side (Secret Manager in production). The Air Quality key is sent in a header, never a URL;
   upstream error bodies are never returned; the logger redacts secret-named fields.
-- **Rate limiting uses the right end of `X-Forwarded-For`**, so a forged header cannot bypass it. Cost-bearing routes also
-  refuse requests a browser marks cross-site.
+- **Rate limiting uses the right end of `X-Forwarded-For`**, so a forged header cannot bypass it. Cost-bearing and writing routes also
+  refuse requests from other origins (`Sec-Fetch-Site` and `Origin`) and cap each client per day. See [`SECURITY.md`](SECURITY.md).
 - **Input is validated at every boundary:** request bodies are size-capped on the *stream*, uploads are checked by file
   signature and capped at 5 MB, resized and re-encoded on the device (stripping EXIF/GPS), processed in memory and never stored.
 - **Model output is untrusted:** schema-checked, clamped, stripped and rendered through React's escaping; the prompt tells the

@@ -29,8 +29,8 @@ Short records of the decisions that shaped the code: what was chosen, why, and w
 
 - **Context.** The Air Quality and Gemini APIs cost money per call and can fail.
 - **Decision.** A shared cache keyed by a ~550 m grid cell, request coalescing, stale-if-error, and daily call budgets shared
-  through Firestore that fail closed. Rate limits use the right end of `X-Forwarded-For`; cost-bearing routes refuse
-  cross-site requests.
+  through Firestore that fail closed. Rate limits use the right end of `X-Forwarded-For`; cost-bearing and writing routes
+  refuse other origins and cap each client per day.
 - **Consequences.** Nearby visitors share one answer. Rate limits are per instance; the shared budget is what bounds spend.
 
 ## ADR 5. No UI or chart library; self-hosted fonts

@@ -1,0 +1,4 @@
+Contact: https://github.com/rohilkohli/vayushift/security/advisories/new
+Policy: https://github.com/rohilkohli/vayushift/blob/HEAD/SECURITY.md
+Preferred-Languages: en, hi
+Expires: 2027-11-26T00:00:00.000Z

@@ -28,6 +28,9 @@ export const shell = {
   myLocation: "My location",
   sections: "Sections",
   highContrast: "High contrast",
+  pauseMotion: "Pause background motion",
+  disclaimer:
+    "VayuShift gives general guidance, not medical advice. Indoor figures are modelled estimates, not sensor readings. Demo scenarios are illustrative, not recorded station data.",
   switchLanguage: "Switch language to Hindi",
   languageButton: "हिन्दी",
   tabSky: "Living Sky",

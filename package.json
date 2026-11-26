@@ -15,7 +15,8 @@
     "format": "prettier --write src \"*.{js,mjs,ts,json,jsonc}\" .github",
     "format:check": "prettier --check src \"*.{js,mjs,ts,json,jsonc}\" .github",
     "check": "npm run lint && npm run format:check && npm test",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
+    "test:fast": "vitest run",
     "test:emulator": "vitest run src/server/adapters/storage.contract.test.ts"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",

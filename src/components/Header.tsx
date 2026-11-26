@@ -3,6 +3,7 @@ import type { RefObject } from "react";
 import type { AirScenario } from "@/lib/types";
 import { useLang } from "@/hooks/useLang";
 import { CityPicker } from "./CityPicker";
+import { HeaderToggle } from "./HeaderToggle";
 import { Icon } from "./Icon";
 import { TabBar, type TabDef } from "./TabBar";
 
@@ -23,11 +24,26 @@ interface Props {
   tabRefs: RefObject<Array<HTMLButtonElement | null>>;
   highContrast: boolean;
   onToggleContrast: () => void;
+  motionPaused: boolean;
+  onToggleMotion: () => void;
 }
 
 const PILL = "pill whitespace-nowrap !px-3 !text-[11px]";
 
-/** The fixed top bar: the name, where to look (city, my location), the contrast and language switches, and the tabs. */
+/** The name, with its pulsing dot. */
+function Brand() {
+  return (
+    <span className="flex items-center gap-2 pr-1">
+      <span className="relative flex h-2 w-2" aria-hidden="true">
+        <span className="absolute inline-flex h-full w-full ping-soft rounded-full bg-[#ffb59a] opacity-75" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8c4e35]" />
+      </span>
+      <h1 className="serif m-0 text-[22px] font-medium leading-none tracking-tight">VayuShift</h1>
+    </span>
+  );
+}
+
+/** The fixed top bar: the name, where to look (city, my location), the motion, contrast and language switches, and the tabs. */
 export function Header(props: Props) {
   const { lang, t, setLang } = useLang();
   const otherLang = lang === "en" ? "hi" : "en";
@@ -35,13 +51,7 @@ export function Header(props: Props) {
     <header className="fixed inset-x-0 top-0 z-50 pointer-events-none">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-5 pt-3 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:pt-5">
         <div className="pointer-events-auto glass flex w-full min-w-0 items-center gap-2 self-start rounded-full py-1.5 pl-4 pr-1.5 lg:w-auto">
-          <span className="flex items-center gap-2 pr-1">
-            <span className="relative flex h-2 w-2" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full ping-soft rounded-full bg-[#ffb59a] opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8c4e35]" />
-            </span>
-            <h1 className="serif m-0 text-[22px] font-medium leading-none tracking-tight">VayuShift</h1>
-          </span>
+          <Brand />
           <span className="hidden h-4 w-px bg-current opacity-20 sm:block" aria-hidden="true" />
           <fieldset className="m-0 min-w-0 border-0 p-0">
             <legend className="sr-only">{t.chooseScenario}</legend>
@@ -58,17 +68,19 @@ export function Header(props: Props) {
                 <Icon name="near_me" />
                 <span className="hidden md:inline">{props.loadingLive ? t.locating : t.myLocation}</span>
               </button>
-              <button
-                type="button"
-                onClick={props.onToggleContrast}
-                aria-pressed={props.highContrast}
-                aria-label={t.highContrast}
-                title={t.highContrast}
-                className={PILL}
-              >
-                <Icon name="contrast" />
-                <span className="hidden 2xl:inline">{t.highContrast}</span>
-              </button>
+              <HeaderToggle
+                icon="motion_photos_paused"
+                label={t.pauseMotion}
+                pressed={props.motionPaused}
+                onToggle={props.onToggleMotion}
+              />
+              <HeaderToggle
+                icon="contrast"
+                label={t.highContrast}
+                pressed={props.highContrast}
+                onToggle={props.onToggleContrast}
+                wideLabel
+              />
               {/* The label is written in the language you would switch TO, and marked as such for screen readers. */}
               <button
                 type="button"

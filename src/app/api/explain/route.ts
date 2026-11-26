@@ -9,7 +9,7 @@ export const runtime = "nodejs";
  * verbalise it, and rejects any text containing a number the engine did not produce.
  */
 export const POST = defineRoute(
-  { name: "explain", rateLimit: { limit: 20, windowMs: 60_000 }, sameOriginOnly: true },
+  { name: "explain", rateLimit: { limit: 20, windowMs: 60_000 }, dailyLimit: 300, sameOriginOnly: true },
   async ({ req, services }) => {
     const body = (await readJson(req, 32 * 1024)) as Record<string, unknown> | null;
     const hourly = parseHourly(body?.hourly);

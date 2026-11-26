@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: |
     The server side of VayuShift. Every response carries `X-Request-Id`. Every error uses the same envelope.
-    Cost-bearing endpoints refuse requests that a browser marks as cross-site, and all endpoints are rate limited
+    Cost-bearing and writing endpoints refuse requests from other origins (403) and cap each client per day (429); all endpoints are rate limited
     per client (`429` with `Retry-After`). Nothing here requires an account.
 servers:
   - url: https://{host}

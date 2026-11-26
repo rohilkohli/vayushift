@@ -7,6 +7,7 @@ import { useForecastAnalysis } from "@/hooks/useForecastAnalysis";
 import { useHousehold } from "@/hooks/useHousehold";
 import { LangProvider, useLang } from "@/hooks/useLang";
 import { useLiquidGlass } from "@/hooks/useLiquidGlass";
+import { useMotion } from "@/hooks/useMotion";
 import { useSkyClock } from "@/hooks/useSkyClock";
 import { useTabs } from "@/hooks/useTabs";
 import { Header, type TabDef } from "./Header";
@@ -39,6 +40,7 @@ function useTabDefs(): TabDef[] {
 function AppInner() {
   useLiquidGlass();
   const contrast = useContrast();
+  const motion = useMotion();
   const forecast = useForecast();
   const sky = useSkyClock();
   const household = useHousehold();
@@ -67,6 +69,8 @@ function AppInner() {
         tabRefs={tabRefs}
         highContrast={contrast.high}
         onToggleContrast={contrast.toggle}
+        motionPaused={motion.paused}
+        onToggleMotion={motion.toggle}
       />
       <MainArea tab={tab} forecast={forecast} analysis={analysis} sky={sky} household={household} onOpenReceipt={openReceipt} />
       <DisclaimerFooter />

@@ -56,3 +56,7 @@ tools, emulate `prefers-reduced-motion` and `forced-colors`.
 ## Also enforced at lint time
 
 The jsx-a11y rule set runs on every component with zero warnings allowed (see eslint.config.mjs), so labels, alt text, interactive roles and keyboard handlers are checked before the axe-core tests run. Two controls added with the city picker and household guidance follow the same patterns: the city list is a labelled native <select> (grouped into live cities and demo scenarios), and the Who lives here checkboxes sit in a <fieldset> with a <legend>. The status bar is a scrollable region and takes 	abIndex={0} so keyboard users can scroll it; that is the one place the lint rule is configured to allow a tab stop on a region.
+
+## Pause control for moving content
+
+The sky (clouds, birds, stars, wind) animates on its own for as long as the page is open. WCAG 2.2.2 asks for a way to stop such motion, so the header has a **Pause background motion** button (ria-pressed, remembered, also `?motion=paused`) that freezes every sky animation. A reduced-motion device setting and high-contrast mode already still or remove the sky. The footer disclaimer is now translated with the rest of the interface, so Hindi pages no longer carry an unmarked English paragraph. Tests: `components/interactions.test.tsx` (the button, its memory, the stylesheet rule, the Hindi label and an axe scan with it on).

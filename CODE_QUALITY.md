@@ -79,4 +79,4 @@ src/app/api/*               thin routes: parse, call a service, respond
 
 - The size limits are lint-enforced; whether a module is *well* factored is a judgement, and review is still needed.
 - The test files are exempt from the size limits (see above).
-- Coverage is reported by the tests, not gated in CI.
+- `npm test` gates coverage (lines 97%, statements and functions 96%, branches 90%); measured figures are in `docs/TESTING.md`.

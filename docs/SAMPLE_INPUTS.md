@@ -76,6 +76,7 @@ the night-guard heater calculator, and a ready-to-share **WhatsApp advisory in E
 | `/?lang=hi` | Opens in Hindi |
 | `/?contrast=high` | Opens in high contrast |
 | `/?sky=night` | Forces the night theme |
+| `/?motion=paused` | Pauses the moving background (also the pause button in the header) |
 | `/#lab`, `/#community` | Opens that tab |
 
 ## Calling the API directly
@@ -87,7 +88,7 @@ curl "https://vayushift-933086836183.asia-south1.run.app/api/air-quality?lat=19.
 ```
 
 The response is `{ scenario: { hourly: [24 values], source, fetchedAt, provider }, mode: "live" | "demo" }`. Browsers
-send the `Origin` header themselves; cross-site requests are refused (see `docs/SECURITY.md`). The full API is in
+send the `Origin` header themselves; requests from other origins are refused (see `docs/SECURITY.md`). The full API is in
 `docs/openapi.yaml`.
 
 ## Run it yourself
@@ -95,7 +96,7 @@ send the `Origin` header themselves; cross-site requests are refused (see `docs/
 ```bash
 npm install
 npm run dev        # http://localhost:3000, works with no API keys (demo data, sample rooms, template text)
-npm test           # 317 tests
+npm test           # 411 tests, with a coverage gate
 npm run check      # type-check, lint (size and complexity limits), format check, tests
 ```
 

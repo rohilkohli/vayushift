@@ -16,12 +16,21 @@ export interface RateDecision {
  */
 export class RateLimiter {
   private hits = new Map<string, { count: number; resetAt: number }>();
-  constructor(private readonly opts: RateLimitOptions) {}
+  constructor(
+    private readonly opts: RateLimitOptions,
+    /** The most client addresses remembered at once, so a flood of addresses cannot exhaust memory. */
+    private readonly maxKeys = 5000,
+  ) {}
+
+  /** How many client addresses are currently remembered. */
+  get size(): number {
+    return this.hits.size;
+  }
 
   check(key: string, now = Date.now()): RateDecision {
-    if (this.hits.size > 5000) this.sweep(now);
     const entry = this.hits.get(key);
     if (!entry || entry.resetAt <= now) {
+      if (this.hits.size >= this.maxKeys) this.makeRoom(now);
       this.hits.set(key, { count: 1, resetAt: now + this.opts.windowMs });
       return { allowed: true, retryAfterSec: 0 };
     }
@@ -30,8 +39,11 @@ export class RateLimiter {
     return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
   }
 
-  private sweep(now: number) {
+  /** Drops expired windows; if every window is still open, drops the oldest entry so the map never exceeds its cap. */
+  private makeRoom(now: number) {
     for (const [k, v] of this.hits) if (v.resetAt <= now) this.hits.delete(k);
+    const oldest = this.hits.keys().next();
+    if (this.hits.size >= this.maxKeys && !oldest.done) this.hits.delete(oldest.value);
   }
 }
 

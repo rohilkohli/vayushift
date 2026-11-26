@@ -1282,6 +1282,12 @@ html[data-contrast="high"] body {
   background: var(--hc-bg);
   color: var(--ink);
 }
+/* "Pause background motion": freezes every sky animation where it is, without hiding the sky. */
+html[data-motion="paused"] .sky *,
+html[data-motion="paused"] .sky *::before,
+html[data-motion="paused"] .sky *::after {
+  animation-play-state: paused !important;
+}
 html[data-contrast="high"] .sky {
   display: none;
 }

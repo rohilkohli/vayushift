@@ -52,8 +52,8 @@ for no benefit at this size. The design instead keeps the *seams* where a split 
 1. Assign a **request id** (kept if the caller's is well-formed) and a child logger carrying route, request id
    and Cloud Trace id.
 2. Work out the **client address** for rate limiting (see 6.2).
-3. Refuse **cross-site browser requests** on cost-bearing routes (`Sec-Fetch-Site: cross-site`).
-4. Apply the per-route **rate limit**, returning `429` with `Retry-After`.
+3. Refuse **requests from other origins** on cost-bearing and writing routes (`Sec-Fetch-Site` and `Origin`, see `http/origin.ts`).
+4. Apply the per-route **rate limit** (and, for costly or writing routes, a per-client daily limit), returning `429` with `Retry-After`.
 5. Run the route. Bodies are read with `readJson`, which enforces the size cap on the *stream*.
 6. Convert any error to the **uniform envelope** `{ "error": { code, message, requestId } }`. Internal errors
    are logged in full and returned as a generic message.
@@ -113,7 +113,7 @@ Two paid or quota-limited upstreams (Gemini, Air Quality) sit behind a **daily b
 | Threat | Mitigation |
 | --- | --- |
 | Rate-limit bypass by forging `X-Forwarded-For` | The client address is read from the **right** of the header, skipping `TRUSTED_PROXY_HOPS` trusted proxies. IPv6 clients are grouped by /64. |
-| Another website spending our quota through a visitor's browser | `Sec-Fetch-Site: cross-site` is refused on cost-bearing routes. |
+| Another website spending our quota through a visitor's browser | Foreign `Sec-Fetch-Site` or `Origin` is refused on cost-bearing and writing routes. |
 | Oversized or endless uploads | `Content-Length` is checked, then the stream is cut off at the cap; the image is also checked by signature and capped at 5 MB. |
 | Model output as an attack vector | Schema-constrained, then re-validated and clamped; free text is stripped and length-limited; the prompt tells the model to ignore text in images. |
 | Hallucinated health figures | The model never calculates. The server recomputes every number and rejects any explanation containing a number the engine did not produce. |
