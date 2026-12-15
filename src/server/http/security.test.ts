@@ -81,8 +81,8 @@ describe("every API route declares its protections", () => {
     .filter((f) => f.endsWith("route.ts"))
     .map((f) => ({ name: path.dirname(f).replaceAll("\\", "/"), source: readFileSync(path.join(apiDir, f), "utf8") }));
 
-  const SENSITIVE = ["air-quality", "analyze-room", "events", "explain", "receipts"];
-  const DAILY = ["analyze-room", "explain", "receipts"];
+  const SENSITIVE = ["air-quality", "analyze-room", "events", "explain", "geocode", "receipts"];
+  const DAILY = ["analyze-room", "explain", "geocode", "receipts"];
 
   it("covers every route file", () => {
     expect(routes.map((r) => r.name).sort()).toEqual([
@@ -90,6 +90,7 @@ describe("every API route declares its protections", () => {
       "analyze-room",
       "events",
       "explain",
+      "geocode",
       "healthz",
       "readyz",
       "receipts",

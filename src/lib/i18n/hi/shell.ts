@@ -50,7 +50,7 @@ export const shell: typeof enShell = {
   grapStage: (roman, category) => `GRAP चरण ${roman} · ${category}`,
   sourceLive: "लाइव पूर्वानुमान",
   sourceDemo: "डेमो डेटा",
-  sourceLine: (provider, time) => `स्रोत: ${provider} · अपडेट ${time} IST`,
+  sourceLine: (provider, time) => `स्रोत: ${provider} · अपडेट ${time}`,
   scenarioLoaded: (name) => `${name} स्थिति लोड हुई।`,
   cityLive: (name) => `${name} के लिए लाइव पूर्वानुमान दिख रहा है।`,
   cityDemo: (name) => `${name} के लिए लाइव डेटा उपलब्ध नहीं है, इसलिए डेमो स्मॉग पैटर्न दिख रहा है।`,

@@ -1,5 +1,6 @@
 import { demoFallbackFor } from "@/lib/airQualityPresets";
 import type { AirScenario } from "@/lib/types";
+import { timezoneFor } from "../geo/timezone";
 import type { Logger } from "../logger";
 import type { Cache, UsageBudget } from "../ports";
 
@@ -62,7 +63,7 @@ export class AirQualityService {
 
     const cellLat = cellOf(lat);
     const cellLng = cellOf(lng);
-    const key = `aq:v1:${cellLat.toFixed(3)}:${cellLng.toFixed(3)}`;
+    const key = `aq:v2:${cellLat.toFixed(3)}:${cellLng.toFixed(3)}`;
 
     // A cache outage must cost us the cache, not the request.
     const cached = await cache.get<AirScenario>(key).catch((err) => {
@@ -109,6 +110,6 @@ export class AirQualityService {
   }
 
   private demo(lat: number, lng: number, reason: AirFallbackReason): AirQualityResult {
-    return { scenario: demoFallbackFor(lat, lng), mode: "demo", reason, source: "demo" };
+    return { scenario: { ...demoFallbackFor(lat, lng), timezone: timezoneFor(lat, lng) }, mode: "demo", reason, source: "demo" };
   }
 }

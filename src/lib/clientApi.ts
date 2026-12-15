@@ -1,4 +1,5 @@
 /** Browser-side helpers for the VayuShift API. Nothing here runs on the server. */
+import type { Place } from "./places";
 import type { ActiveInterventions, HouseholdProfile } from "./types";
 
 /** Every API error has the same envelope: { error: { code, message, requestId } }. */
@@ -9,6 +10,13 @@ export async function apiErrorMessage(res: Response, fallback: string): Promise<
   } catch {
     return fallback;
   }
+}
+
+/** Up to five places matching a name, from /api/geocode. Throws when the search is unavailable. */
+export async function searchPlaces(query: string): Promise<Place[]> {
+  const res = await fetch(`/api/geocode?${new URLSearchParams({ q: query })}`);
+  if (!res.ok) throw new Error(await apiErrorMessage(res, "Place search is unavailable."));
+  return ((await res.json()) as { results: Place[] }).results;
 }
 
 export interface ShareInput {

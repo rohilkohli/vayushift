@@ -35,6 +35,15 @@ describe("parseForecast", () => {
   });
 });
 
+describe("parseForecast time zones", () => {
+  it("indexes each reading by the hour in the place's own zone", () => {
+    const spike = body(24, 10);
+    spike.hourlyForecasts[0].pollutants[0].concentration.value = 400; // 00:30 UTC
+    expect(parseForecast(spike, "Asia/Kolkata")![6].pm25).toBe(400); // 06:00 in India
+    expect(parseForecast(spike, "Africa/Lagos")![1].pm25).toBe(400); // 01:30 in Lagos
+  });
+});
+
 describe("GoogleAirQualityProvider", () => {
   const ok = (data: unknown) => vi.fn().mockResolvedValue(new Response(JSON.stringify(data), { status: 200 }));
 
@@ -92,5 +101,10 @@ describe("GoogleAirQualityProvider", () => {
     await expect(new GoogleAirQualityProvider("k", ok(body(3)) as unknown as typeof fetch).fetchScenario(1, 1)).rejects.toThrow(
       /too little/,
     );
+  });
+
+  it("derives the zone from the coordinates and uses it for the hours", async () => {
+    const scenario = await new GoogleAirQualityProvider("k", ok(body(24)) as unknown as typeof fetch).fetchScenario(6.45, 3.4);
+    expect(scenario.timezone).toBe("Africa/Lagos");
   });
 });

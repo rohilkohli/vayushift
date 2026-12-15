@@ -7,7 +7,7 @@ import type { ActiveInterventions, AirScenario, HouseholdProfile } from "@/lib/t
 
 /**
  * Everything computed from the forecast and the household: the best airing window, the impact receipt, and the
- * air right now (`realHour` is the actual hour in India, not the scrubbed one). All of it comes from the engine.
+ * air right now (`realHour` is the actual hour in the place shown, not the scrubbed one). All of it comes from the engine.
  */
 export function useForecastAnalysis(
   scenario: AirScenario,

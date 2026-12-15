@@ -1,6 +1,6 @@
 "use client";
 import { GRAP_INFO } from "@/lib/grapRules";
-import { istClock } from "@/lib/ist";
+import { clockIn } from "@/lib/ist";
 import type { Messages } from "@/lib/i18n";
 import type { AirScenario, GrapStage } from "@/lib/types";
 import type { StatusMessage } from "@/hooks/useForecast";
@@ -56,7 +56,10 @@ export function StatusBar({ scenario, loading, aqi, pm25, stage, status }: Props
       <span className={PILL}>
         {live ? t.sourceLive : t.sourceDemo}
         {live && scenario.fetchedAt && scenario.provider && (
-          <span className="ink-soft font-semibold"> · {t.sourceLine(scenario.provider, istClock(scenario.fetchedAt))}</span>
+          <span className="ink-soft font-semibold">
+            {" "}
+            · {t.sourceLine(scenario.provider, clockIn(scenario.fetchedAt, scenario.timezone))}
+          </span>
         )}
       </span>
       <p role="status" aria-live="polite" className={`${PILL} m-0 empty:hidden`}>

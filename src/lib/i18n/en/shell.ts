@@ -50,8 +50,8 @@ export const shell = {
   grapStage: (roman: string, category: string) => `GRAP Stage ${roman} · ${category}`,
   sourceLive: "Live forecast",
   sourceDemo: "Demo telemetry",
-  /** Where live data came from and how current it is (time in Indian Standard Time). */
-  sourceLine: (provider: string, time: string) => `Source: ${provider} · updated ${time} IST`,
+  /** Where live data came from and how current it is (time in the place's own zone, "IST" for India). */
+  sourceLine: (provider: string, time: string) => `Source: ${provider} · updated ${time}`,
   scenarioLoaded: (name: string) => `Loaded ${name} scenario.`,
   cityLive: (name: string) => `Showing the live forecast for ${name}.`,
   cityDemo: (name: string) => `Live data is unavailable for ${name}, so a demo smog pattern is shown.`,

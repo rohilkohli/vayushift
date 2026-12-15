@@ -10,6 +10,7 @@ import { GET as airQuality } from "./air-quality/route";
 import { POST as analyzeRoom } from "./analyze-room/route";
 import { POST as events } from "./events/route";
 import { POST as explain } from "./explain/route";
+import { GET as geocode } from "./geocode/route";
 import { GET as healthz } from "./healthz/route";
 import { GET as readyz } from "./readyz/route";
 import { POST as createReceipt } from "./receipts/route";
@@ -295,5 +296,42 @@ describe("cross-cutting", () => {
     const res = await airQuality(get("/api/air-quality?lat=28.61&lng=77.2"));
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ mode: "live" });
+  });
+});
+
+describe("GET /api/geocode", () => {
+  const pune = { name: "Pune", region: "Maharashtra, India", lat: 18.52, lng: 73.855 };
+
+  it("returns matching places and caches the answer for the browser", async () => {
+    const search = vi.fn().mockResolvedValue([pune]);
+    install({ geocodeProvider: { search } });
+    const res = await geocode(get("/api/geocode?q=Pune"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("private, max-age=3600");
+    expect(await res.json()).toEqual({ results: [pune] });
+    expect(search).toHaveBeenCalledWith("Pune");
+  });
+
+  it("rejects a missing, short, oversized or markup query", async () => {
+    install({ geocodeProvider: { search: vi.fn() } });
+    for (const q of ["", "a", "x".repeat(81), encodeURIComponent("<b>hi</b>")]) {
+      const res = await geocode(get(`/api/geocode?q=${q}`));
+      expect(res.status, q).toBe(400);
+      expect((await res.json()).error).toMatchObject({ code: "invalid_query" });
+    }
+  });
+
+  it("answers 503 without leaking upstream detail when the geocoder fails", async () => {
+    install({ geocodeProvider: { search: vi.fn().mockRejectedValue(new Error("secret host detail")) } });
+    const res = await geocode(get("/api/geocode?q=Pune"));
+    expect(res.status).toBe(503);
+    expect(await res.text()).not.toContain("secret");
+  });
+});
+
+describe("GET /api/air-quality for places outside India", () => {
+  it("labels demo data with the place's own time zone", async () => {
+    const body = await (await airQuality(get("/api/air-quality?lat=51.5&lng=-0.12"))).json();
+    expect(body.scenario.timezone).toBe("Europe/London");
   });
 });

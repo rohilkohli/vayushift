@@ -6,7 +6,8 @@ import { horizon } from "./horizon";
 import { lab } from "./lab";
 import { community } from "./community";
 import { receipt } from "./receipt";
+import { places } from "./places";
 
-export const en = { ...shell, ...sky, ...household, ...horizon, ...lab, ...community, ...receipt };
+export const en = { ...shell, ...sky, ...household, ...horizon, ...lab, ...community, ...receipt, ...places };
 
 export type Messages = typeof en;

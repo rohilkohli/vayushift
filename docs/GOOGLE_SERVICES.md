@@ -21,6 +21,12 @@ Every Google service the project uses, what for, and how it was confirmed to wor
 - **Cloud Run** because the app is a stateless container that should scale to zero.
 - **Gemini** for the two things that need language or vision, and nothing else: the model never does arithmetic.
 
+## Not from Google
+
+- **Open-Meteo geocoding** (free, no key) turns a typed place name into coordinates for **Search place**, so the app is
+  not limited to the listed cities. Only the text the visitor typed is sent. If it is down, typed coordinates still work.
+  The air data for the chosen place still comes from the Google Air Quality API.
+
 ## Not used (deliberately)
 
 - **Firebase Authentication:** the product has no accounts, by design (privacy).

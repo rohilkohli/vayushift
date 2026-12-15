@@ -7,5 +7,6 @@ import { horizon } from "./horizon";
 import { lab } from "./lab";
 import { community } from "./community";
 import { receipt } from "./receipt";
+import { places } from "./places";
 
-export const hi: Messages = { ...shell, ...sky, ...household, ...horizon, ...lab, ...community, ...receipt };
+export const hi: Messages = { ...shell, ...sky, ...household, ...horizon, ...lab, ...community, ...receipt, ...places };

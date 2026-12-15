@@ -10,6 +10,7 @@ requirement from the problem statement it demonstrates. The whole tour takes abo
 | Do this | You should see |
 | --- | --- |
 | Open the app and press **My location** (allow location), **or** open the **Pick a city** list and choose **Mumbai** | The status bar shows **Live forecast · Source: Google Air Quality API · updated HH:MM IST**, and a message "Showing the live forecast for Mumbai." The figures are that place's real hourly PM2.5, not Delhi's |
+| Press **Search place**, type **Nairobi** (or **Lagos**, **London**, any town) and choose a result; or type coordinates such as **19.07, 72.88** | The place's name appears in the status line and the headline, its forecast is shown in **its own local time** (the "updated" time carries that place's zone, not IST), and the whole app follows it. Without a Maps key the data is the labelled demo curve |
 | Choose **Delhi**, then **Chennai** | Different curves and different advice for each city. Without a location or city, the first screen uses a clearly labelled **Demo telemetry** scenario |
 | Open the **Community** tab while on Mumbai | A note that GRAP is the Delhi-NCR plan and that the stages are a reference scale elsewhere |
 
@@ -96,7 +97,7 @@ send the `Origin` header themselves; requests from other origins are refused (se
 ```bash
 npm install
 npm run dev        # http://localhost:3000, works with no API keys (demo data, sample rooms, template text)
-npm test           # 411 tests, with a coverage gate
+npm test           # 441 tests, with a coverage gate
 npm run check      # type-check, lint (size and complexity limits), format check, tests
 ```
 

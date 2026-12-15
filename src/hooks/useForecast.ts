@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { DEFAULT_SCENARIO } from "@/lib/airQualityPresets";
 import { cityById } from "@/lib/cities";
 import { track } from "@/lib/clientApi";
+import type { Place } from "@/lib/places";
 import type { AirScenario } from "@/lib/types";
 import { useT } from "./useLang";
 
@@ -11,7 +12,8 @@ export type StatusMessage =
   | { key: "locUnavailable" | "locFinding" | "locLive" | "locDemo" | "locFailed" | "locDenied" }
   | { key: "loaded" | "cityLive" | "cityDemo"; name: string };
 
-type NamedCity = { id: string; name: string };
+/** A name for the scenario; `id` is set only for a city from the built-in list. */
+type NamedCity = { id?: string; name: string };
 
 /**
  * The forecast being shown and the ways to change it: a demo scenario, a picked city, or the visitor's own location.
@@ -26,6 +28,7 @@ export function useForecast() {
 
   /** Fetches the forecast for a point. `city` names the scenario after the picked city instead of "Your location". */
   const loadForecast = useCallback(async (lat: number, lng: number, city?: NamedCity) => {
+    setLoading(true);
     try {
       const res = await fetch(`/api/air-quality?${new URLSearchParams({ lat: String(lat), lng: String(lng) })}`);
       if (!res.ok) throw new Error("bad response");
@@ -45,12 +48,13 @@ export function useForecast() {
   const pickCity = useCallback(
     (id: string) => {
       const city = cityById(id);
-      if (!city) return;
-      setLoading(true);
-      void loadForecast(city.lat, city.lng, { id: city.id, name: t.cityName[city.id] ?? city.name });
+      if (city) void loadForecast(city.lat, city.lng, { id: city.id, name: t.cityName[city.id] ?? city.name });
     },
     [loadForecast, t],
   );
+
+  /** Any place from the search: fetched like a city, but it is not one of the listed cities (so no `id`). */
+  const pickPlace = useCallback((p: Place) => void loadForecast(p.lat, p.lng, { name: p.name }), [loadForecast]);
 
   const locate = useCallback(() => {
     if (!navigator.geolocation) {
@@ -76,5 +80,5 @@ export function useForecast() {
     setStatus({ key: "loaded", name: s.name });
   }, []);
 
-  return { scenario, cityId, status, loading, pickCity, locate, selectPreset };
+  return { scenario, cityId, status, loading, pickCity, pickPlace, locate, selectPreset };
 }

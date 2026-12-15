@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { istHour } from "@/lib/ist";
+import { hourIn } from "@/lib/ist";
 import { useLivingSky } from "./useLivingSky";
 
 /** One hour every 650 ms: a full day in about 16 seconds. */
@@ -16,22 +16,23 @@ function readUrlOverrides(realHour: number): { theme: "day" | "night" | null; ho
 }
 
 /**
- * The hour the visitor is looking at, and the play-through of the day. `realHour` is the actual hour in India;
+ * The hour the visitor is looking at, and the play-through of the day. `realHour` is the actual hour in the place on screen (India unless a place elsewhere is chosen);
  * `hour` is the one on the scrubber. The sky, sun or moon, wind speed and day/night theme all follow `hour`.
  */
-export function useSkyClock() {
+export function useSkyClock(zone?: string) {
   const [realHour, setRealHour] = useState(8);
   const [selected, setSelected] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [forcedTheme, setForcedTheme] = useState<"day" | "night" | null>(null);
 
   useEffect(() => {
-    const h = istHour();
+    // Runs again when the place changes: a visitor in Delhi looking at London should see London's hour.
+    const h = hourIn(zone);
     const url = readUrlOverrides(h);
     setRealHour(h);
     setForcedTheme(url.theme);
     setSelected(url.hour);
-  }, []);
+  }, [zone]);
 
   useLivingSky(selected, forcedTheme, playing);
 

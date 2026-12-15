@@ -36,6 +36,38 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+  /api/geocode:
+    get:
+      summary: Find places by name, anywhere in the world
+      description: |
+        Up to five matches for a place name, so a visitor is not limited to the listed cities. Answers are cached for a
+        day by normalised query. Only the text typed leaves the server, and only to the geocoder (Open-Meteo).
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 80 } }
+      responses:
+        "200":
+          description: Matching places (possibly none)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    maxItems: 5
+                    items:
+                      type: object
+                      required: [name, region, lat, lng]
+                      properties:
+                        name: { type: string }
+                        region: { type: string, description: "Region and country, to tell same-named places apart. May be empty." }
+                        lat: { type: number }
+                        lng: { type: number }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
   /api/analyze-room:
     post:
       summary: Describe a room from a photo
@@ -231,6 +263,7 @@ components:
         source: { type: string, enum: [preset, live] }
         fetchedAt: { type: integer, description: "Live data only. When the forecast was fetched from the provider (epoch milliseconds)." }
         provider: { type: string, description: "Live data only. Who supplied the forecast, for example Google Air Quality API." }
+        timezone: { type: string, description: "IANA zone of the place (derived from its coordinates). `hourly` indices are hours in this zone. Absent for the bundled Delhi demos (Asia/Kolkata)." }
         hourly:
           type: array
           minItems: 24

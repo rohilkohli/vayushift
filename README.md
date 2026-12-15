@@ -4,8 +4,9 @@
 
 VayuShift turns an hourly smog forecast and a room photo into a timed daily routine, low-cost indoor air fixes
 and a receipt that shows the direct effect of each choice. It is aimed at families and apartment societies
-(RWAs) in Delhi-NCR, and works anywhere the Google Air Quality API has coverage: pick a city (13 are listed, including
-Mumbai and Kolkata) or share your location, and every figure comes from that place's live forecast.
+(RWAs) in Delhi-NCR, and works anywhere the Google Air Quality API has coverage: pick one of 13 listed cities, **search any place in the world**
+by name or coordinates, or share your location, and every figure comes from that place's own forecast, hours and
+clock.
 
 **Live:** https://vayushift-933086836183.asia-south1.run.app (Google Cloud Run, Firestore, real Air Quality and Gemini APIs)
 
@@ -17,7 +18,7 @@ Mumbai and Kolkata) or share your location, and every figure comes from that pla
 | [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | Problem statement to code to tests, and where it is only partly met |
 | [`docs/GOOGLE_SERVICES.md`](docs/GOOGLE_SERVICES.md) | Every Google service used, and how each was confirmed |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Threat model: each threat, its control, and the test that proves it |
-| [`docs/TESTING.md`](docs/TESTING.md) | What the 411 tests prove, live verification, and bugs only the real systems exposed |
+| [`docs/TESTING.md`](docs/TESTING.md) | What the 441 tests prove, live verification, and bugs only the real systems exposed |
 | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | What is built, how it was checked, what is not covered |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/openapi.yaml`](docs/openapi.yaml) | Design, data model, failure modes, API |
 

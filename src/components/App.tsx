@@ -13,6 +13,7 @@ import { useTabs } from "@/hooks/useTabs";
 import { Header, type TabDef } from "./Header";
 import { MainArea } from "./MainArea";
 import { Backdrop, DisclaimerFooter } from "./PageChrome";
+import { PlaceSearch } from "./PlaceSearch";
 import { ReceiptDialog } from "./ReceiptDialog";
 
 /** The whole interface, with the language (English or Hindi) available to every component. */
@@ -42,13 +43,14 @@ function AppInner() {
   const contrast = useContrast();
   const motion = useMotion();
   const forecast = useForecast();
-  const sky = useSkyClock();
   const household = useHousehold();
   const { tab, selectTab } = useTabs();
   const tabs = useTabDefs();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { scenario } = forecast;
+  const sky = useSkyClock(scenario.timezone);
   const analysis = useForecastAnalysis(scenario, household.profile, household.interventions, sky.realHour);
   const openReceipt = () => setReceiptOpen(true);
 
@@ -62,6 +64,7 @@ function AppInner() {
         onLocate={forecast.locate}
         cityId={forecast.cityId}
         onCity={forecast.pickCity}
+        onSearch={() => setSearchOpen(true)}
         loadingLive={forecast.loading}
         tabs={tabs}
         tab={tab}
@@ -81,6 +84,15 @@ function AppInner() {
         scenario={scenario}
         profile={household.profile}
         interventions={household.interventions}
+      />
+      {/* After the receipt dialog: the receipt is the page's first <dialog>. */}
+      <PlaceSearch
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onPick={(place) => {
+          setSearchOpen(false);
+          forecast.pickPlace(place);
+        }}
       />
     </>
   );

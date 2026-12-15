@@ -1,6 +1,6 @@
 # Testing
 
-`npm test` runs 411 tests in 34 files (Vitest 5), measures coverage and fails below the thresholds below. `npm run lint` type-checks. Both run in CI on every push.
+`npm test` runs 441 tests in 40 files (Vitest 5), measures coverage and fails below the thresholds below. `npm run lint` type-checks. Both run in CI on every push.
 
 ## Coverage
 
@@ -41,6 +41,9 @@ The gap that remains is mostly defensive branches (blocked storage, missing brow
 | `src/components/contrast.test.tsx` | 8 | The high-contrast toggle: off by default, on/off with `aria-pressed`, remembered, starts from the device's "more contrast" setting, `?contrast=` beats a saved choice beats the device, label follows the language, axe clean on every tab with the mode on |
 | `src/lib/personalAdvice.test.ts` | 12 | Who-is-at-home guidance: children, older adults and people with lung or heart conditions get stricter limits than healthy adults in the same air; the limits switch exactly at their documented AQI; the best outing hour ignores the night; airing is shortened only when a sensitive member lives here and the window is still polluted |
 | `src/lib/horizonGeometry.test.ts` | 7 | The chart's coordinates: the curve starts and ends on the data, hours map onto the plot edges, higher pollution sits higher, the low-smog band is sized from the window |
+| `src/components/placeSearch.test.tsx` | 4 | Search any place: results load that place's forecast and local-time label, typed coordinates skip the geocoder, empty / too-short / unavailable are each explained, Hindi works and the dialog passes axe |
+| `src/server/services/geocoding.test.ts`, `adapters/openmeteo/geocoding.test.ts`, `src/lib/places.test.ts` | 14 | Geocoder answers are parsed defensively (bad entries skipped, text truncated, count capped), cached by normalised query, survive a cache outage and fail as a generic 503; query and coordinate parsing |
+| `src/server/geo/timezone.test.ts`, `src/lib/ist.test.ts` | 6 | Coordinates resolve to the right IANA zone worldwide; clock labels use the place's zone (IST for India) |
 | `src/lib/cities.test.ts` | 6 | The city list: unique, inside India, accepted by the API's coordinate check, named in English and Hindi; the Delhi-NCR box used to caveat GRAP elsewhere |
 | `src/components/personalisation.test.tsx` | 8 | Picking Mumbai fetches Mumbai's coordinates and never shows "New Delhi"; the source name and an IST "updated" time appear for live data; the GRAP note appears outside the NCR; guidance appears per household group, in Hindi too, and who lives at home is remembered |
 | `src/server/http/security.test.ts` | 17 | Foreign requests are refused by Fetch Metadata and by `Origin` (opaque, look-alike and forged-header cases); the per-client daily limit; the limiter's memory cap; and every API route file declares its protections |

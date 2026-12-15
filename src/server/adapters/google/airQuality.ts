@@ -1,9 +1,9 @@
 import type { AirScenario, HourlyAir } from "@/lib/types";
+import { DEFAULT_ZONE, timezoneFor } from "../../geo/timezone";
 import type { AirQualityProvider } from "../../services/airQuality";
 
 const ENDPOINT = "https://airquality.googleapis.com/v1/forecast:lookup";
 const TIMEOUT_MS = 6000;
-const IST = "Asia/Kolkata";
 
 interface ForecastResponse {
   hourlyForecasts?: Array<{
@@ -12,18 +12,19 @@ interface ForecastResponse {
   }>;
 }
 
-const hourFormatter = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: IST });
-const localHour = (iso: string) => Number(hourFormatter.format(new Date(iso)));
+/** The hour of the day (0-23) of an instant in the place's own zone. */
+const localHour = (iso: string, timeZone: string) =>
+  Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone }).format(new Date(iso)));
 
 /**
- * Converts a Google Air Quality `forecast:lookup` response to a 24-slot local-hour series.
+ * Converts a Google Air Quality `forecast:lookup` response to a 24-slot local-hour series (hours in `timeZone`, India by default).
  * Returns null when fewer than 12 usable PM2.5 readings are present; missing hours are filled
  * from the nearest known hour.
  */
-export function parseForecast(body: unknown): HourlyAir[] | null {
+export function parseForecast(body: unknown, timeZone: string = DEFAULT_ZONE): HourlyAir[] | null {
   const list = (body as ForecastResponse)?.hourlyForecasts;
   if (!Array.isArray(list)) return null;
-  const byHour = indexByLocalHour(list);
+  const byHour = indexByLocalHour(list, timeZone);
   if (byHour.size < 12) return null;
   const known = [...byHour.keys()];
   return Array.from({ length: 24 }, (_, hour) => ({
@@ -35,12 +36,12 @@ export function parseForecast(body: unknown): HourlyAir[] | null {
 type Forecast = NonNullable<ForecastResponse["hourlyForecasts"]>[number];
 
 /** The first usable PM2.5 reading for each local hour; entries with a bad time or value are skipped. */
-function indexByLocalHour(list: Forecast[]): Map<number, number> {
+function indexByLocalHour(list: Forecast[], timeZone: string): Map<number, number> {
   const byHour = new Map<number, number>();
   for (const f of list) {
     const pm = f.pollutants?.find((p) => p.code === "pm25")?.concentration?.value;
     if (typeof f.dateTime !== "string" || typeof pm !== "number" || !Number.isFinite(pm) || pm < 0) continue;
-    const h = localHour(f.dateTime);
+    const h = localHour(f.dateTime, timeZone);
     if (Number.isInteger(h) && !byHour.has(h)) byHour.set(h, pm);
   }
   return byHour;
@@ -81,7 +82,8 @@ export class GoogleAirQualityProvider implements AirQualityProvider {
       cache: "no-store",
     });
     if (!res.ok) throw new Error(`Air Quality API responded ${res.status}`);
-    const hourly = parseForecast(await res.json());
+    const timezone = timezoneFor(lat, lng);
+    const hourly = parseForecast(await res.json(), timezone);
     if (!hourly) throw new Error("Air Quality API returned too little PM2.5 data");
     return {
       id: "live",
@@ -93,6 +95,7 @@ export class GoogleAirQualityProvider implements AirQualityProvider {
       source: "live",
       fetchedAt: Date.now(),
       provider: "Google Air Quality API",
+      timezone,
     };
   }
 }

@@ -25,6 +25,8 @@ export interface AirScenario {
   fetchedAt?: number;
   /** Live data only: who supplied it, shown next to the timestamp. */
   provider?: string;
+  /** IANA zone of the place. `hourly` indices are hours in this zone; the bundled Delhi scenarios omit it (India). */
+  timezone?: string;
 }
 
 export interface HouseholdProfile {

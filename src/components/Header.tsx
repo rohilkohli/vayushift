@@ -17,6 +17,8 @@ interface Props {
   /** The city picked from the list (null when a demo scenario or "my location" is showing) and the handler for picking one. */
   cityId: string | null;
   onCity: (id: string) => void;
+  /** Opens the search for any place in the world. */
+  onSearch: () => void;
   loadingLive: boolean;
   tabs: readonly TabDef[];
   tab: string;
@@ -64,6 +66,10 @@ export function Header(props: Props) {
                 onSelect={props.onSelect}
                 onCity={props.onCity}
               />
+              <button type="button" onClick={props.onSearch} className={PILL} aria-label={t.searchPlace}>
+                <Icon name="search" />
+                <span className="hidden md:inline">{t.searchPlace}</span>
+              </button>
               <button type="button" onClick={props.onLocate} disabled={props.loadingLive} className={PILL} aria-label={t.useMyLocation}>
                 <Icon name="near_me" />
                 <span className="hidden md:inline">{props.loadingLive ? t.locating : t.myLocation}</span>
